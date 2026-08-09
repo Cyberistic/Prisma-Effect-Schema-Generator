@@ -148,6 +148,12 @@ export function enumToSchema(
   }
   const literals = en.values.map((v) => `${b}.Literal(${JSON.stringify(v.name)})`);
   if (options?.effectVersion === "v4") {
+    // effect@4 requires Union/Literals members as an array, not a
+    // variadic argument list. The variadic form `Schema.Union(L1, L2, ...)`
+    // throws `members.map is not a function` at module-evaluation time
+    // because effect@4's `SchemaAST.union` expects `members` to be an
+    // array of Literal schemas. Use the array form in both cases.
+    if (literals.length === 1) return literals[0]!;
     const values = en.values.map((v) => JSON.stringify(v.name)).join(", ");
     return `${b}.Literals([${values}])`;
   }

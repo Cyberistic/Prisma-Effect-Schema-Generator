@@ -76,14 +76,14 @@ describe("render v4", () => {
     expect(out).toContain('role: Schema.Literals(["ADMIN", "USER"]),');
   });
 
-  it("emits Schema.Literals for enums with a single value", () => {
+  it("emits Schema.Literal for enums with a single value", () => {
     const m = model("User", [
       field("id", "String", { isId: true }),
       field("role", "Role", { kind: "enum" }),
     ]);
     const d = datamodel([m], [{ name: "Role", values: enumValues("ADMIN") }]);
     const out = renderModule(d, v4());
-    expect(out).toContain('role: Schema.Literals(["ADMIN"]),');
+    expect(out).toContain('role: Schema.Literal("ADMIN"),');
   });
 
   it("emits relation schemas wrapped with toStandardSchemaV1", () => {

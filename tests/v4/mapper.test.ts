@@ -26,10 +26,10 @@ describe("mapper v4", () => {
   });
 
   describe("enumToSchema", () => {
-    it("renders a single enum value as Schema.Literals in v4", () => {
+    it("renders a single enum value as Schema.Literal in v4", () => {
       const d = datamodel([], [{ name: "Role", values: enumValues("ADMIN") }]);
       const out = enumToSchema("Role", d, v4());
-      expect(out).toBe('Schema.Literals(["ADMIN"])');
+      expect(out).toBe('Schema.Literal("ADMIN")');
     });
 
     it("renders multiple enum values as Schema.Literals in v4", () => {
