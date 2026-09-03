@@ -325,6 +325,57 @@ runGenerator({
 Lower-level building blocks (`renderModule`, `prismaFieldToEffectSchema`,
 `enumToSchema`, `shouldQuoteName`, ...) are also exported.
 
+## Structural-typed dispatch for parallel-shape tables
+
+When several models share the **same** column shape (e.g. time-bucketed
+stat tables like `stat_minutely` / `stat_hourly` / `stat_daily`), the
+generator emits nominally-distinct schemas (`StatMinuteSchema`,
+`StatHourSchema`, `StatDaySchema`). TypeScript treats them as different
+types even though their structures match, so building a `Record` keyed by
+model name and dispatching through it fails to typecheck:
+
+```ts
+// ❌ Fails: `StatMinuteSchema` and `StatHourSchema` don't unify
+const TABLE_DELEGATES = {
+  stat_minutely: statMinuteRepo,
+  stat_hourly: statHourRepo,
+} satisfies Record<"stat_minutely" | "stat_hourly", typeof statMinuteRepo>
+//                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+//                          nominal mismatch — TS picks `noImplicitAny`
+```
+
+The workaround is to type the value position by the schema's row shape
+via `Schema.Schema.Type<...>`:
+
+```ts
+import { Schema } from "effect"
+import { StatMinuteSchema, StatHourSchema } from "./generated/effect-schemas"
+
+type Row<T> = Schema.Schema.Type<T>
+
+// All parallel-shape models produce the same row type, so a structural
+// Record typechecks.
+const TABLE_DELEGATES = {
+  stat_minutely: statMinuteRepo,
+  stat_hourly: statHourRepo,
+} satisfies Record<
+  "stat_minutely" | "stat_hourly",
+  { upsert: (row: Row<typeof StatMinuteSchema>) => unknown }
+>
+```
+
+For runtime tables that take a schema directly (e.g. LiveStore's
+`State.SQLite.table({ schema })`), pass the individual schema:
+
+```ts
+import { State } from "@livestore/livestore"
+
+const tables = {
+  stat_minutely: State.SQLite.table({ name: "stat_minutely", schema: StatMinuteSchema }),
+  stat_hourly:   State.SQLite.table({ name: "stat_hourly",   schema: StatHourSchema   }),
+}
+```
+
 ## Requirements
 
 - Node.js >= 18
