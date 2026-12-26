@@ -1,3 +1,5 @@
+> [!Note] Unmaintained but still works, use https://alchemy.run/providers/prisma/orm/ instead. It is better.
+
 # prisma-effect-schema-generator
 
 [![npm version](https://img.shields.io/npm/v/prisma-effect-schema-generator.svg)](https://www.npmjs.com/package/prisma-effect-schema-generator)
